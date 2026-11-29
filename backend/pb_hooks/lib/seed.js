@@ -82,7 +82,7 @@ function sembrar(app) {
         [["anunciado", dias(-5, 16), "Entrega anunciada"],
          ["recibido", dias(-4, 8), pesaje(420, 20)],
          ["en_control", dias(-4, 9), "Comienza la revisión de calidad"],
-         ["aceptado", dias(-4, 10), "Calidad A · precio 60 por kg"]]
+         ["aceptado", dias(-4, 10), "Calidad A, a 60 CUP el kilo"]]
       );
       lote(
         { productor: maria.id, producto: tomate.id, cantidad_estimada_kg: 300, fecha_prevista: mediodia(-1),
@@ -91,7 +91,7 @@ function sembrar(app) {
         [["anunciado", dias(-3, 11), "Entrega anunciada"],
          ["recibido", dias(-1, 8), pesaje(310, 10)],
          ["en_control", dias(-1, 9), "Comienza la revisión de calidad"],
-         ["aceptado", dias(-1, 11), "Calidad B · precio 60 por kg"]]
+         ["aceptado", dias(-1, 11), "Calidad B, a 60 CUP el kilo"]]
       );
       // Aceptado y ya vencido (yuca, 3 días de vida útil)
       lote(
@@ -101,7 +101,7 @@ function sembrar(app) {
         [["anunciado", dias(-6, 14), "Entrega anunciada"],
          ["recibido", dias(-5, 9), pesaje(215, 15)],
          ["en_control", dias(-5, 10), "Comienza la revisión de calidad"],
-         ["aceptado", dias(-5, 12), "Calidad C · precio 25 por kg"]]
+         ["aceptado", dias(-5, 12), "Calidad C, a 25 CUP el kilo"]]
       );
       const l4 = lote(
         { productor: ana.id, producto: platano.id, cantidad_estimada_kg: 500, fecha_prevista: mediodia(-3),
@@ -110,7 +110,7 @@ function sembrar(app) {
         [["anunciado", dias(-4, 15), "Entrega anunciada"],
          ["recibido", dias(-3, 8), pesaje(530, 30)],
          ["en_control", dias(-3, 9), "Comienza la revisión de calidad"],
-         ["aceptado", dias(-3, 10), "Calidad A · precio 45 por kg"]]
+         ["aceptado", dias(-3, 10), "Calidad A, a 45 CUP el kilo"]]
       );
       lote(
         { productor: juan.id, producto: calabaza.id, cantidad_estimada_kg: 350, fecha_prevista: mediodia(-10),
@@ -119,7 +119,7 @@ function sembrar(app) {
         [["anunciado", dias(-11, 10), "Entrega anunciada"],
          ["recibido", dias(-10, 8), pesaje(370, 20)],
          ["en_control", dias(-10, 9), "Comienza la revisión de calidad"],
-         ["aceptado", dias(-10, 10), "Calidad B · precio 30 por kg"]]
+         ["aceptado", dias(-10, 10), "Calidad B, a 30 CUP el kilo"]]
       );
       const l6 = lote(
         { productor: luis.id, producto: platano.id, cantidad_estimada_kg: 250, fecha_prevista: mediodia(-6),
@@ -128,7 +128,7 @@ function sembrar(app) {
         [["anunciado", dias(-7, 9), "Entrega anunciada"],
          ["recibido", dias(-6, 8), pesaje(265, 15)],
          ["en_control", dias(-6, 9), "Comienza la revisión de calidad"],
-         ["aceptado", dias(-6, 10), "Calidad A · precio 45 por kg"]]
+         ["aceptado", dias(-6, 10), "Calidad A, a 45 CUP el kilo"]]
       );
       // Rechazado
       lote(

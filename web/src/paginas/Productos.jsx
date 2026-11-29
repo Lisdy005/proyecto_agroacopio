@@ -3,6 +3,7 @@ import { pb } from '../lib/pb'
 import { useDatos } from '../hooks/useDatos'
 import { FACTOR, dinero, kg } from '../lib/formato'
 import { Campo, Cargando, Encabezado, ErrorCarga, MensajeError } from '../componentes/comunes'
+import { useExito } from '../hooks/useExito'
 
 // Catálogo: precio vigente por kilo y vida útil de cada producto.
 // Cambiar un precio no afecta a los lotes ya aceptados (el servidor copió su precio).
@@ -10,6 +11,7 @@ export default function Productos() {
   const [editando, setEditando] = useState(null)
   const [error, setError] = useState(null)
   const [errorNuevo, setErrorNuevo] = useState(null)
+  const { mostrarExito, avisoExito } = useExito()
 
   const { datos, error: errorCarga, refrescar } = useDatos(
     () => pb.collection('v_inventario').getFullList({ sort: 'nombre' }),
@@ -27,6 +29,7 @@ export default function Productos() {
         vida_util_dias: Number(f.get('vida')),
       })
       setEditando(null)
+      mostrarExito('Producto guardado.')
     } catch (e) {
       setError(e)
     }
@@ -43,6 +46,7 @@ export default function Productos() {
         vida_util_dias: Number(f.get('vida')),
       })
       evento.target.reset()
+      mostrarExito('Producto añadido al catálogo.')
     } catch (e) {
       setErrorNuevo(e)
     }
@@ -53,6 +57,7 @@ export default function Productos() {
     setError(null)
     try {
       await pb.collection('productos').delete(p.id)
+      mostrarExito(`${p.nombre} borrado del catálogo.`)
     } catch (e) {
       setError(e)
     }
@@ -70,6 +75,7 @@ export default function Productos() {
       </p>
 
       <MensajeError error={error} />
+      {avisoExito}
       <div className="tabla-envoltura">
         <table className="tabla">
           <thead>

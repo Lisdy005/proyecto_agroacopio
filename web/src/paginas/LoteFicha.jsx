@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useParams } from 'react-router'
 import { pb, urlFoto } from '../lib/pb'
 import { useDatos } from '../hooks/useDatos'
 import {
@@ -8,10 +8,19 @@ import {
 import Sello from '../componentes/Sello'
 import LineaTiempo from '../componentes/LineaTiempo'
 import { Campo, Cargando, Dato, ErrorCarga, MensajeError } from '../componentes/comunes'
+import { useExito } from '../hooks/useExito'
 
 // Ficha de un lote: sus datos, la acción de su etapa actual y su historial.
 export default function LoteFicha() {
   const { id } = useParams()
+  const location = useLocation()
+  const { mostrarExito, avisoExito } = useExito()
+
+  // Si venimos de "Registrar lote", se confirma con el código que dio el servidor.
+  useEffect(() => {
+    if (location.state?.creado) mostrarExito(`Lote ${location.state.creado} registrado.`)
+  }, [location.state, mostrarExito])
+
   const { datos, error, refrescar } = useDatos(
     async () => {
       const [lote, calculo, eventos, despachos] = await Promise.all([
@@ -73,23 +82,23 @@ export default function LoteFicha() {
         <section className="ficha__datos" aria-labelledby="t-datos">
           <h2 id="t-datos">Anotado</h2>
           <dl className="datos">
-            <Dato nombre="Cantidad estimada">{kg(lote.cantidad_estimada_kg)}</Dato>
+            <Dato nombre="Cantidad estimada" cifra>{kg(lote.cantidad_estimada_kg)}</Dato>
             <Dato nombre="Llegada prevista">{fechaCalendario(lote.fecha_prevista)}</Dato>
             {recibido && (
               <>
                 <Dato nombre="Recibido">{fechaHora(lote.fecha_recepcion)}</Dato>
-                <Dato nombre="Peso bruto">{kg(lote.peso_bruto_kg)}</Dato>
-                <Dato nombre="Recipiente">− {kg(lote.peso_recipiente_kg)}</Dato>
-                <Dato nombre="Peso neto" destacado>{kg(c.peso_neto)}</Dato>
+                <Dato nombre="Peso bruto" cifra>{kg(lote.peso_bruto_kg)}</Dato>
+                <Dato nombre="Recipiente" cifra>− {kg(lote.peso_recipiente_kg)}</Dato>
+                <Dato nombre="Peso neto" destacado cifra>{kg(c.peso_neto)}</Dato>
               </>
             )}
             {lote.estado === 'aceptado' && (
               <>
-                <Dato nombre="Calidad">{lote.calidad} · paga el {Math.round(FACTOR[lote.calidad] * 100)} %</Dato>
-                <Dato nombre="Precio por kilo">{dinero(lote.precio_kg)}</Dato>
-                <Dato nombre="Valor del lote" destacado>{dinero(c.valor)}</Dato>
-                <Dato nombre="Despachado">{kg(c.despachado)}</Dato>
-                <Dato nombre="En almacén" destacado>{kg(c.existencia)}</Dato>
+                <Dato nombre="Calidad">{lote.calidad}, paga el {Math.round(FACTOR[lote.calidad] * 100)} %</Dato>
+                <Dato nombre="Precio por kilo" cifra>{dinero(lote.precio_kg)}</Dato>
+                <Dato nombre="Valor del lote" destacado cifra>{dinero(c.valor)}</Dato>
+                <Dato nombre="Despachado" cifra>{kg(c.despachado)}</Dato>
+                <Dato nombre="En almacén" destacado cifra>{kg(c.existencia)}</Dato>
                 <Dato nombre="Vencimiento">
                   {fecha(c.vencimiento)}{' '}
                   <span className={c.vencido ? 'marca marca--roja' : porVencer ? 'marca marca--ambar' : 'tenue'}>
@@ -116,7 +125,8 @@ export default function LoteFicha() {
 
         <section className="ficha__accion" aria-labelledby="t-accion">
           <h2 id="t-accion">Siguiente paso</h2>
-          <Accion lote={lote} producto={producto} calculo={c} />
+          {avisoExito}
+          <Accion lote={lote} producto={producto} calculo={c} mostrarExito={mostrarExito} />
         </section>
 
         <section className="ficha__historial" aria-labelledby="t-hist">
@@ -130,7 +140,7 @@ export default function LoteFicha() {
 
 // Formulario según la etapa actual. Cada botón pide al servidor UN cambio de
 // etapa; si el servidor lo rechaza, se muestra su motivo.
-function Accion({ lote, producto, calculo }) {
+function Accion({ lote, producto, calculo, mostrarExito }) {
   const [error, setError] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const [bruto, setBruto] = useState('')
@@ -138,12 +148,14 @@ function Accion({ lote, producto, calculo }) {
   const [calidad, setCalidad] = useState('')
   const [decision, setDecision] = useState('aceptar')
 
-  async function cambiar(datos, confirmar) {
+  // `exito`: el aviso que se muestra si el servidor acepta el cambio.
+  async function cambiar(datos, confirmar, exito) {
     if (confirmar && !window.confirm(confirmar)) return
     setEnviando(true)
     setError(null)
     try {
       await pb.collection('lotes').update(lote.id, datos)
+      mostrarExito(exito)
     } catch (e) {
       setError(e)
     } finally {
@@ -159,7 +171,11 @@ function Accion({ lote, producto, calculo }) {
           className="formulario"
           onSubmit={(e) => {
             e.preventDefault()
-            cambiar({ estado: 'recibido', peso_bruto_kg: Number(bruto), peso_recipiente_kg: Number(recipiente) })
+            cambiar(
+              { estado: 'recibido', peso_bruto_kg: Number(bruto), peso_recipiente_kg: Number(recipiente) },
+              null,
+              `Llegada registrada: ${kg(neto)} netos.`,
+            )
           }}
         >
           <p className="nota">El lote llegó al centro: registra el pesaje.</p>
@@ -182,7 +198,7 @@ function Accion({ lote, producto, calculo }) {
         <button
           className="boton boton--peligro"
           disabled={enviando}
-          onClick={() => cambiar({ estado: 'cancelado' }, `¿Cancelar el anuncio del lote ${lote.codigo}? No se puede deshacer.`)}
+          onClick={() => cambiar({ estado: 'cancelado' }, `¿Cancelar el anuncio del lote ${lote.codigo}? No se puede deshacer.`, 'Anuncio cancelado.')}
         >
           Cancelar anuncio
         </button>
@@ -195,7 +211,7 @@ function Accion({ lote, producto, calculo }) {
       <>
         <p className="nota">Pesado y en el centro. El siguiente paso es revisar su calidad.</p>
         <MensajeError error={error} />
-        <button className="boton" disabled={enviando} onClick={() => cambiar({ estado: 'en_control' })}>
+        <button className="boton" disabled={enviando} onClick={() => cambiar({ estado: 'en_control' }, null, 'Lote pasado a control de calidad.')}>
           Pasar a control de calidad
         </button>
       </>
@@ -210,9 +226,9 @@ function Accion({ lote, producto, calculo }) {
           e.preventDefault()
           const motivo = new FormData(e.currentTarget).get('motivo')
           if (decision === 'aceptar') {
-            cambiar({ estado: 'aceptado', calidad }, `¿Aceptar ${lote.codigo} con calidad ${calidad}? La calidad y el precio quedan fijos.`)
+            cambiar({ estado: 'aceptado', calidad }, `¿Aceptar ${lote.codigo} con calidad ${calidad}? La calidad y el precio quedan fijos.`, `Lote aceptado con calidad ${calidad}.`)
           } else {
-            cambiar({ estado: 'rechazado', motivo_rechazo: motivo }, `¿Rechazar ${lote.codigo}? Un lote rechazado no se paga.`)
+            cambiar({ estado: 'rechazado', motivo_rechazo: motivo }, `¿Rechazar ${lote.codigo}? Un lote rechazado no se paga.`, 'Lote rechazado.')
           }
         }}
       >

@@ -124,11 +124,13 @@
   gap: 1rem;
   max-width: 42rem;
 }
+/* Formularios como hojas de talonario: borde punteado arriba, como si se
+   hubieran arrancado, y sin sombra. */
 .hoja-formulario {
   background: var(--papel-ficha);
   border: 1px solid var(--renglon);
-  border-radius: var(--radio);
-  box-shadow: var(--sombra-papel);
+  border-top: 2px dashed var(--tinta-suave);
+  border-radius: 0 0 var(--radio) var(--radio);
   padding: 1.25rem;
   margin-block: var(--renglon-alto);
 }
@@ -224,7 +226,25 @@ fieldset {
   line-height: 1.45;
 }
 .error { color: var(--rojo); background: color-mix(in srgb, var(--rojo) 9%, transparent); }
-.exito { color: var(--verde); background: color-mix(in srgb, var(--verde) 10%, transparent); }
+.exito {
+  color: var(--verde);
+  background: color-mix(in srgb, var(--verde) 10%, transparent);
+  animation: aparecer 220ms ease-out;
+}
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Tinta fresca: la fila que acaba de cambiar (aviso en tiempo real) se
+   ilumina un momento y se "seca" sola. */
+.fila--fresca td {
+  animation: tinta-fresca 2.4s ease-out;
+}
+@keyframes tinta-fresca {
+  from { background-color: color-mix(in srgb, var(--sello-anunciado) 26%, transparent); }
+  to { background-color: transparent; }
+}
 .aviso { color: var(--ambar); background: color-mix(in srgb, var(--ambar) 12%, transparent); }
 .aviso p { margin: 0 0 0.5rem; }
 .aviso--fijo { position: sticky; top: 0.5rem; z-index: 5; margin-bottom: 1rem; background: var(--papel-ficha); }
@@ -320,8 +340,12 @@ fieldset {
 }
 .dato dd {
   margin: 0;
+  font-size: 1.02rem;
+}
+/* Solo pesos, montos y teléfonos van en letra de máquina: lo que se "tecleaba" en la libreta. */
+.dato--cifra dd {
   font-family: var(--fuente-maquina);
-  font-size: 1.05rem;
+  font-size: 1.08rem;
 }
 .dato--destacado dd {
   font-weight: 700;
@@ -360,7 +384,6 @@ fieldset {
   padding-block: 0.15rem 0.6rem;
 }
 .linea-tiempo__item time {
-  font-family: var(--fuente-maquina);
   font-size: 0.85rem;
   color: var(--tinta-suave);
   text-align: right;

@@ -7,7 +7,7 @@ import { Cargando, Encabezado, ErrorCarga, Vacio } from '../componentes/comunes'
 // Inventario: kilos por producto y, dentro de cada uno, sus lotes ordenados por
 // el que vence primero (que es el que debe salir primero).
 export default function Inventario() {
-  const { datos, error, refrescar } = useDatos(
+  const { datos, error, refrescar, recientes } = useDatos(
     async () => {
       const [productos, lotes] = await Promise.all([
         pb.collection('v_inventario').getFullList({ sort: 'nombre' }),
@@ -63,7 +63,10 @@ export default function Inventario() {
                     {lotes.map((l) => {
                       const pronto = !l.vencido && diasHasta(l.vencimiento) <= POR_VENCER_DIAS
                       return (
-                        <tr key={l.id} className={l.vencido ? 'fila--vencida' : l === siguiente ? 'fila--siguiente' : ''}>
+                        <tr
+                          key={l.id}
+                          className={`${l.vencido ? 'fila--vencida' : l === siguiente ? 'fila--siguiente' : ''}${recientes.has(l.id) ? ' fila--fresca' : ''}`}
+                        >
                           <td className="codigo"><Link to={`/lotes/${l.id}`}>{l.codigo}</Link></td>
                           <td>{l.productor_nombre}</td>
                           <td>{l.calidad}</td>

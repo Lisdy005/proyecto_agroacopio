@@ -88,7 +88,7 @@ export default function Resumen() {
               {[...vencidos, ...porVencer].map((l) => (
                 <li key={l.id}>
                   <Link to={`/lotes/${l.id}`} className="codigo">{l.codigo}</Link>
-                  <span>{l.producto_nombre} · {kg(l.existencia)}</span>
+                  <span>{kg(l.existencia)} de {l.producto_nombre.toLowerCase()}</span>
                   <span className={`marca ${l.vencido ? 'marca--roja' : 'marca--ambar'}`}>{textoVencimiento(l.vencimiento)}</span>
                 </li>
               ))}
@@ -125,7 +125,7 @@ export default function Resumen() {
               {esperando.map((l) => (
                 <li key={l.id}>
                   <Link to={`/lotes/${l.id}`} className="codigo">{l.codigo}</Link>
-                  <span>{l.productor_nombre} · {l.producto_nombre} ≈ {kg(l.cantidad_estimada_kg)}</span>
+                  <span>{l.productor_nombre} trae unos {kg(l.cantidad_estimada_kg)} de {l.producto_nombre.toLowerCase()}</span>
                   <span className="tenue">{fechaCalendario(l.fecha_prevista)}</span>
                 </li>
               ))}

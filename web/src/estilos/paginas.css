@@ -164,8 +164,8 @@
 .ficha__accion:has(> .boton) {
   background: var(--papel-ficha);
   border: 1px solid var(--renglon);
-  border-radius: var(--radio);
-  box-shadow: var(--sombra-papel);
+  border-top: 2px dashed var(--tinta-suave); /* hoja de talonario */
+  border-radius: 0 0 var(--radio) var(--radio);
   padding: 1.25rem;
 }
 

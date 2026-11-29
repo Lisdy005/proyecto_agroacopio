@@ -35,7 +35,7 @@ export default function Lotes() {
     return partes.join(' && ')
   }, [etapa, producto, productor, q])
 
-  const { datos: lotes, error, refrescar } = useDatos(
+  const { datos: lotes, error, refrescar, recientes } = useDatos(
     () => pb.collection('v_lotes').getFullList({ filter: filtro, sort: '-codigo' }),
     ['lotes', 'despachos'],
     [filtro],
@@ -110,7 +110,7 @@ export default function Lotes() {
             </thead>
             <tbody>
               {lotes.map((l) => (
-                <tr key={l.id} className="fila-enlace" onClick={() => navigate(`/lotes/${l.id}`)}>
+                <tr key={l.id} className={`fila-enlace${recientes.has(l.id) ? ' fila--fresca' : ''}`} onClick={() => navigate(`/lotes/${l.id}`)}>
                   <td className="codigo"><Link to={`/lotes/${l.id}`}>{l.codigo}</Link></td>
                   <td>{l.producto_nombre}</td>
                   <td>{l.productor_nombre}</td>

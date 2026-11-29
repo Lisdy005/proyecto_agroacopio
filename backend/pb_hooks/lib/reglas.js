@@ -173,7 +173,7 @@ function validarCambioLote(app, r) {
     if (!["A", "B", "C"].includes(calidad)) throw error("Hay que asignar la calidad: A, B o C.", "calidad");
     const producto = app.findRecordById("productos", r.getString("producto"));
     r.set("precio_kg", producto.getFloat("precio_kg")); // se copia y queda congelado
-    detalle = `Calidad ${calidad} · precio ${producto.getFloat("precio_kg")} por kg`;
+    detalle = `Calidad ${calidad}, a ${producto.getFloat("precio_kg")} CUP el kilo`;
   }
 
   if (a === "rechazado") {

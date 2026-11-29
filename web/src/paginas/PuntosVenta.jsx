@@ -4,9 +4,11 @@ import { pb } from '../lib/pb'
 import { useDatos } from '../hooks/useDatos'
 import { kg } from '../lib/formato'
 import { Campo, Cargando, Encabezado, ErrorCarga, MensajeError, Vacio } from '../componentes/comunes'
+import { useExito } from '../hooks/useExito'
 
 export default function PuntosVenta() {
   const [error, setError] = useState(null)
+  const { mostrarExito, avisoExito } = useExito()
   const { datos, error: errorCarga, refrescar } = useDatos(
     async () => {
       const [puntos, despachos] = await Promise.all([
@@ -25,6 +27,7 @@ export default function PuntosVenta() {
     try {
       await pb.collection('puntos_venta').create({ nombre: f.get('nombre').trim(), direccion: f.get('direccion').trim() })
       evento.target.reset()
+      mostrarExito('Punto de venta añadido.')
     } catch (e) {
       setError(e)
     }
@@ -63,6 +66,7 @@ export default function PuntosVenta() {
           </Campo>
         </div>
         <MensajeError error={error} />
+        {avisoExito}
         <button className="boton">Añadir punto de venta</button>
       </form>
     </>

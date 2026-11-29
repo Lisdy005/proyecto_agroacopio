@@ -4,6 +4,7 @@ import { pb } from '../lib/pb'
 import { useDatos } from '../hooks/useDatos'
 import { fechaHora, kg, textoVencimiento } from '../lib/formato'
 import { Campo, Cargando, Encabezado, ErrorCarga, MensajeError, Vacio } from '../componentes/comunes'
+import { useExito } from '../hooks/useExito'
 
 // Despachos a los puntos de venta: formulario y registro de lo que salió.
 export default function Despachos() {
@@ -11,10 +12,10 @@ export default function Despachos() {
   const producto = params.get('producto') || ''
   const loteElegido = params.get('lote') || ''
   const [error, setError] = useState(null)
-  const [hecho, setHecho] = useState(null)
+  const { mostrarExito, avisoExito } = useExito()
   const [enviando, setEnviando] = useState(false)
 
-  const { datos, error: errorCarga, refrescar } = useDatos(
+  const { datos, error: errorCarga, refrescar, recientes } = useDatos(
     async () => {
       const [productos, puntos, lotes, despachos] = await Promise.all([
         pb.collection('productos').getFullList({ sort: 'nombre' }),
@@ -48,14 +49,13 @@ export default function Despachos() {
     const form = new FormData(evento.currentTarget)
     setEnviando(true)
     setError(null)
-    setHecho(null)
     try {
       const d = await pb.collection('despachos').create({
         lote: lote?.id,
         punto_venta: form.get('punto'),
         cantidad_kg: Number(form.get('cantidad')),
       })
-      setHecho(`Despachados ${kg(d.cantidad_kg)} del lote ${lote.codigo}.`)
+      mostrarExito(`Despacho registrado: ${kg(d.cantidad_kg)} del lote ${lote.codigo}.`)
       evento.target.reset()
     } catch (e) {
       setError(e)
@@ -91,7 +91,7 @@ export default function Despachos() {
                   onChange={() => elegir('lote', l.id)}
                 />
                 <span className="codigo">{l.codigo}</span>
-                <span>{kg(l.existencia)} · {l.productor_nombre}</span>
+                <span>{kg(l.existencia)} de {l.productor_nombre}</span>
                 <span className={l.vencido ? 'marca marca--roja' : 'tenue'}>{textoVencimiento(l.vencimiento)}</span>
                 {l === siguiente && <span className="siguiente">Sale primero</span>}
               </label>
@@ -111,7 +111,7 @@ export default function Despachos() {
           </Campo>
         </div>
         <MensajeError error={error} />
-        {hecho && <p className="exito" role="status">{hecho}</p>}
+        {avisoExito}
         <div className="formulario__acciones">
           <button className="boton" disabled={enviando || !lote}>{enviando ? 'Despachando…' : 'Despachar'}</button>
         </div>
@@ -135,7 +135,7 @@ export default function Despachos() {
               </thead>
               <tbody>
                 {datos.despachos.map((d) => (
-                  <tr key={d.id}>
+                  <tr key={d.id} className={recientes.has(d.id) ? 'fila--fresca' : ''}>
                     <td>{fechaHora(d.fecha)}</td>
                     <td className="codigo"><Link to={`/lotes/${d.lote}`}>{d.expand?.lote?.codigo}</Link></td>
                     <td>{d.expand?.lote?.expand?.producto?.nombre}</td>

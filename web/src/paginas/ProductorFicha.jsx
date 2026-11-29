@@ -6,6 +6,7 @@ import { comillas, dinero, fecha, fechaCalendario, fechaHora, kg, nombreEtapa } 
 import Sello from '../componentes/Sello'
 import LineaTiempo from '../componentes/LineaTiempo'
 import { Campo, Cargando, Dato, ErrorCarga, MensajeError, Vacio } from '../componentes/comunes'
+import { useExito } from '../hooks/useExito'
 
 // Ficha del productor: su cuenta, pagos, lotes e historial completo.
 export default function ProductorFicha() {
@@ -14,7 +15,7 @@ export default function ProductorFicha() {
   const [editando, setEditando] = useState(false)
   const [error, setError] = useState(null)
   const [errorPago, setErrorPago] = useState(null)
-  const [pagoHecho, setPagoHecho] = useState(null)
+  const { mostrarExito, avisoExito } = useExito()
 
   const { datos, error: errorCarga, refrescar } = useDatos(
     async () => {
@@ -47,6 +48,7 @@ export default function ProductorFicha() {
         localidad: form.get('localidad').trim(),
       })
       setEditando(false)
+      mostrarExito('Cambios guardados.')
     } catch (e) {
       setError(e)
     }
@@ -68,10 +70,9 @@ export default function ProductorFicha() {
     const monto = Number(form.get('monto'))
     if (!window.confirm(`¿Registrar un pago de ${dinero(monto)} a ${productor.nombre}? Los pagos no se pueden editar ni borrar.`)) return
     setErrorPago(null)
-    setPagoHecho(null)
     try {
       await pb.collection('pagos').create({ productor: id, monto, nota: form.get('nota').trim() })
-      setPagoHecho(`Pago de ${dinero(monto)} registrado.`)
+      mostrarExito(`Pago registrado: ${dinero(monto)}.`)
       evento.target.reset()
     } catch (e) {
       setErrorPago(e)
@@ -107,10 +108,11 @@ export default function ProductorFicha() {
       <div className="ficha">
         <section className="ficha__datos" aria-labelledby="t-cuenta">
           <h2 id="t-cuenta">Cuenta</h2>
+          {avisoExito}
           <dl className="cuenta">
-            <Dato nombre="Acreditado por lotes aceptados">{dinero(cuenta.acreditado)}</Dato>
-            <Dato nombre="Ya pagado">− {dinero(cuenta.pagado)}</Dato>
-            <Dato nombre="Se le debe" destacado>{dinero(cuenta.saldo)}</Dato>
+            <Dato nombre="Acreditado por lotes aceptados" cifra>{dinero(cuenta.acreditado)}</Dato>
+            <Dato nombre="Ya pagado" cifra>− {dinero(cuenta.pagado)}</Dato>
+            <Dato nombre="Se le debe" destacado cifra>{dinero(cuenta.saldo)}</Dato>
           </dl>
 
           {cuenta.saldo > 0 ? (
@@ -125,7 +127,6 @@ export default function ProductorFicha() {
                 </Campo>
               </div>
               <MensajeError error={errorPago} />
-              {pagoHecho && <p className="exito" role="status">{pagoHecho}</p>}
               <button className="boton">Registrar pago</button>
             </form>
           ) : (
@@ -153,7 +154,7 @@ export default function ProductorFicha() {
           ) : (
             <>
               <dl className="datos">
-                <Dato nombre="Teléfono"><span className="num-texto">{productor.telefono}</span></Dato>
+                <Dato nombre="Teléfono" cifra>{productor.telefono}</Dato>
                 <Dato nombre="Localidad">{productor.localidad || '—'}</Dato>
                 <Dato nombre="Registrado">{fecha(productor.created)}</Dato>
               </dl>
@@ -178,9 +179,10 @@ export default function ProductorFicha() {
                 <li key={l.id}>
                   <Link to={`/lotes/${l.id}`} className="codigo">{l.codigo}</Link>
                   <span>
-                    {l.producto_nombre} ·{' '}
-                    {l.fecha_recepcion ? kg(l.peso_neto) : `≈ ${kg(l.cantidad_estimada_kg)}, llega ${fechaCalendario(l.fecha_prevista)}`}
-                    {l.estado === 'aceptado' && ` · ${dinero(l.valor)}`}
+                    {l.fecha_recepcion
+                      ? `${kg(l.peso_neto)} de ${l.producto_nombre.toLowerCase()}`
+                      : `Unos ${kg(l.cantidad_estimada_kg)} de ${l.producto_nombre.toLowerCase()}, llega ${fechaCalendario(l.fecha_prevista)}`}
+                    {l.estado === 'aceptado' && `, valen ${dinero(l.valor)}`}
                   </span>
                   <Sello estado={l.estado} />
                 </li>

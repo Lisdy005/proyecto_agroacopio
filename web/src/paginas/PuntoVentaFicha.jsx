@@ -4,6 +4,7 @@ import { pb } from '../lib/pb'
 import { useDatos } from '../hooks/useDatos'
 import { comillas, fechaHora, kg } from '../lib/formato'
 import { Campo, Cargando, ErrorCarga, MensajeError, Vacio } from '../componentes/comunes'
+import { useExito } from '../hooks/useExito'
 
 // Historial de un punto de venta: todo lo que se le ha despachado.
 export default function PuntoVentaFicha() {
@@ -11,6 +12,7 @@ export default function PuntoVentaFicha() {
   const navigate = useNavigate()
   const [editando, setEditando] = useState(false)
   const [error, setError] = useState(null)
+  const { mostrarExito, avisoExito } = useExito()
 
   const { datos, error: errorCarga, refrescar } = useDatos(
     async () => {
@@ -45,6 +47,7 @@ export default function PuntoVentaFicha() {
     try {
       await pb.collection('puntos_venta').update(id, { nombre: f.get('nombre').trim(), direccion: f.get('direccion').trim() })
       setEditando(false)
+      mostrarExito('Cambios guardados.')
     } catch (e) {
       setError(e)
     }
@@ -85,6 +88,7 @@ export default function PuntoVentaFicha() {
           <button className="boton boton--linea" onClick={() => setEditando(true)}>Editar datos</button>
           {despachos.length === 0 && <button className="boton boton--peligro" onClick={borrar}>Borrar punto de venta</button>}
           <MensajeError error={error} />
+          {avisoExito}
         </div>
       )}
 

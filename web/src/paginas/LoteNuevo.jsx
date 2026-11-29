@@ -38,7 +38,7 @@ export default function LoteNuevo() {
     setError(null)
     try {
       const lote = await pb.collection('lotes').create(datosLote)
-      navigate(`/lotes/${lote.id}`, { state: { recienCreado: true } })
+      navigate(`/lotes/${lote.id}`, { state: { creado: lote.codigo } })
     } catch (e) {
       setError(e)
       setGuardando(false)
@@ -58,7 +58,7 @@ export default function LoteNuevo() {
           <select id="productor" name="productor" required defaultValue={params.get('productor') || ''}>
             <option value="" disabled>Elige un productor</option>
             {datos?.productores.map((p) => (
-              <option key={p.id} value={p.id}>{p.codigo} · {p.nombre}</option>
+              <option key={p.id} value={p.id}>{p.nombre} ({p.codigo})</option>
             ))}
           </select>
         </Campo>

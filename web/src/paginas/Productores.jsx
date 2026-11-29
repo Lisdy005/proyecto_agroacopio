@@ -13,7 +13,7 @@ export default function Productores() {
   const [abierto, setAbierto] = useState(false)
 
   const filtro = q.trim() ? `(nombre ~ ${comillas(q.trim())} || codigo ~ ${comillas(q.trim())} || telefono ~ ${comillas(q.trim())})` : ''
-  const { datos, error: errorCarga, refrescar } = useDatos(
+  const { datos, error: errorCarga, refrescar, recientes } = useDatos(
     () => pb.collection('v_cuentas').getFullList({ sort: 'codigo', filter: filtro }),
     ['productores', 'lotes', 'pagos', 'despachos'],
     [filtro],
@@ -95,7 +95,7 @@ export default function Productores() {
             </thead>
             <tbody>
               {datos.map((p) => (
-                <tr key={p.id} className="fila-enlace" onClick={() => navigate(`/productores/${p.id}`)}>
+                <tr key={p.id} className={`fila-enlace${recientes.has(p.id) ? ' fila--fresca' : ''}`} onClick={() => navigate(`/productores/${p.id}`)}>
                   <td className="codigo"><Link to={`/productores/${p.id}`}>{p.codigo}</Link></td>
                   <td>{p.nombre}</td>
                   <td className="num-texto">{p.telefono}</td>

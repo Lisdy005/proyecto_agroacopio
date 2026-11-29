@@ -125,6 +125,7 @@ web/
     App.jsx            todas las rutas
     componentes/       Libreta (menú + hoja), Sello, LineaTiempo, comunes
     hooks/useDatos.js  carga de datos + tiempo real + estado de conexión
+    hooks/useExito.jsx mensajes de éxito que se ocultan solos
     lib/               cliente PocketBase, formatos y mensajes de error
     paginas/           una página por ruta
     estilos/           tokens (colores, modo oscuro), base, componentes, páginas

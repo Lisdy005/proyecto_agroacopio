@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { mensajeError } from '../lib/pb'
 
 // Piezas pequeñas que se repiten en todas las páginas.
@@ -48,12 +49,29 @@ export function Campo({ etiqueta, ayuda, children, id }) {
   )
 }
 
-export function Dato({ nombre, children, destacado = false }) {
+// `cifra`: pesos y montos van en letra de máquina, como en la libreta.
+export function Dato({ nombre, children, destacado = false, cifra = false }) {
   return (
-    <div className={`dato${destacado ? ' dato--destacado' : ''}`}>
+    <div className={`dato${destacado ? ' dato--destacado' : ''}${cifra ? ' dato--cifra' : ''}`}>
       <dt>{nombre}</dt>
       <dd>{children}</dd>
     </div>
+  )
+}
+
+// Confirma lo que se acaba de hacer, con el mismo nombre que el botón
+// ("Registrar llegada" → "Llegada registrada"), y se oculta solo.
+export function Exito({ mensaje, alCerrar, duracion = 5000 }) {
+  useEffect(() => {
+    if (!mensaje) return
+    const id = setTimeout(alCerrar, duracion)
+    return () => clearTimeout(id) // limpieza: si cambia o se sale, no queda el temporizador
+  }, [mensaje, alCerrar, duracion])
+  if (!mensaje) return null
+  return (
+    <p className="exito" role="status">
+      {mensaje}
+    </p>
   )
 }
 
