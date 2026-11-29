@@ -1,0 +1,70 @@
+/* Tokens de diseño: "de la libreta a la pantalla".
+   Papel de libro de cuentas, tinta azul-negra, renglones azules, línea roja de
+   margen, tapa verde y sellos de goma. Cada color tiene su versión de noche
+   ("papel carbón") con contraste AA. */
+
+:root {
+  color-scheme: light;
+
+  --papel: #edefe4;          /* hoja de libro de cuentas, verdosa y fría */
+  --papel-ficha: #f6f7f0;    /* fichas y formularios, un tono más claro */
+  --tinta: #1e2740;          /* tinta azul-negra */
+  --tinta-suave: #4c5670;    /* anotaciones secundarias (7:1 sobre papel) */
+  --renglon: #c3d2de;        /* renglones azules */
+  --margen: #c2453d;         /* línea roja del margen */
+  --tapa: #2e5a3c;           /* tapa verde de la libreta */
+  --tapa-oscura: #234630;
+  --tapa-texto: #edefe4;
+
+  /* Tintas de los sellos, una por etapa */
+  --sello-anunciado: #5b3f94;   /* violeta de sello de oficina */
+  --sello-recibido: #1f4f8c;
+  --sello-en_control: #8a5a00;
+  --sello-aceptado: #2c6a3e;
+  --sello-rechazado: #b3362d;
+  --sello-cancelado: #646a76;
+
+  --ambar: #8a5a00;
+  --rojo: #b3362d;
+  --verde: #2c6a3e;
+  --foco: #5b3f94;
+
+  --fuente-texto: 'Public Sans', system-ui, sans-serif;
+  --fuente-maquina: 'Courier Prime', 'Courier New', monospace;
+
+  --renglon-alto: 1.75rem;   /* todo el ritmo vertical sale de aquí */
+  --radio: 3px;
+  --sombra-papel: 0 1px 0 rgba(30, 39, 64, 0.08), 0 6px 18px -12px rgba(30, 39, 64, 0.35);
+  --mezcla-sello: multiply;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --papel: #1b1f28;          /* papel carbón */
+    --papel-ficha: #232835;
+    --tinta: #dde1ea;
+    --tinta-suave: #a4abbc;
+    --renglon: #2d3445;
+    --margen: #d26a63;
+    --tapa: #1d3a27;
+    --tapa-oscura: #152b1d;
+    --tapa-texto: #dfe6da;
+
+    --sello-anunciado: #b9a2ec;
+    --sello-recibido: #8db6ec;
+    --sello-en_control: #e2b35a;
+    --sello-aceptado: #8fd1a0;
+    --sello-rechazado: #f08f86;
+    --sello-cancelado: #a8aebb;
+
+    --ambar: #e2b35a;
+    --rojo: #f08f86;
+    --verde: #8fd1a0;
+    --foco: #b9a2ec;
+
+    --sombra-papel: 0 1px 0 rgba(0, 0, 0, 0.4), 0 8px 20px -12px rgba(0, 0, 0, 0.8);
+    --mezcla-sello: normal;
+  }
+}

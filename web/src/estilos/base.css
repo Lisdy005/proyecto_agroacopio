@@ -1,0 +1,232 @@
+/* Base: tipografía, estructura de la libreta (tapa + hoja) y elementos HTML. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--fuente-texto);
+  font-size: 1rem;
+  line-height: var(--renglon-alto);
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+h2 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-block: calc(var(--renglon-alto) * 1.25) calc(var(--renglon-alto) * 0.5);
+}
+h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-block: var(--renglon-alto) calc(var(--renglon-alto) * 0.25);
+}
+p {
+  margin: 0 0 calc(var(--renglon-alto) * 0.5);
+  max-width: 68ch;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 2px solid var(--foco);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+.solo-lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Libreta: tapa (menú) + hoja (contenido) ---------- */
+
+.libreta {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr;
+}
+
+.tapa {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 1rem;
+  padding: 0.6rem 1rem;
+  color: var(--tapa-texto);
+  /* tela de la tapa: trama fina de hilos */
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.06) 0 2px, transparent 2px 5px),
+    var(--tapa);
+  box-shadow: inset -6px 0 0 var(--tapa-oscura);
+}
+
+.tapa__marca {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  line-height: 1.25;
+}
+.tapa__nombre {
+  font-family: var(--fuente-maquina);
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
+}
+.tapa__sub {
+  font-size: 0.78rem;
+  opacity: 0.8;
+}
+
+.tapa__menu {
+  font: inherit;
+  font-weight: 600;
+  color: var(--tapa-texto);
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--tapa-texto) 50%, transparent);
+  border-radius: var(--radio);
+  padding: 0.25rem 0.75rem;
+  cursor: pointer;
+}
+
+.tapa__nav {
+  grid-column: 1 / -1;
+  display: none;
+  padding-block: 0.75rem 0.5rem;
+}
+.tapa__nav.abierto {
+  display: block;
+}
+.tapa__nav ul {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+.tapa__nav li a {
+  display: block;
+  padding: 0.4rem 0.75rem;
+  margin-inline: -0.75rem;
+  text-decoration: none;
+  border-radius: var(--radio);
+}
+.tapa__nav li a:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+/* La sección activa sobresale como una pestaña de papel de la libreta. */
+.tapa__nav li a.active {
+  background: var(--papel);
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.hoja {
+  position: relative;
+  min-width: 0;
+  padding: 1.25rem 1rem 4rem 2.25rem;
+  /* renglones de la hoja */
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(var(--renglon-alto) - 1px),
+    color-mix(in srgb, var(--renglon) 55%, transparent) calc(var(--renglon-alto) - 1px)
+  );
+  background-size: 100% var(--renglon-alto);
+  background-attachment: local;
+}
+/* línea roja del margen */
+.hoja::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 1.25rem;
+  border-left: 1.5px solid color-mix(in srgb, var(--margen) 65%, transparent);
+  pointer-events: none;
+}
+
+@media (min-width: 960px) {
+  .libreta {
+    grid-template-columns: 15.5rem 1fr;
+    grid-template-rows: 1fr;
+  }
+  .tapa {
+    height: 100vh;
+    align-content: start;
+    grid-template-columns: 1fr;
+    padding: 1.75rem 1.5rem;
+  }
+  .tapa__menu {
+    display: none;
+  }
+  .tapa__nav {
+    display: block;
+    padding-top: 2rem;
+  }
+  .tapa__nav li a.active {
+    margin-right: -1.6rem;
+    padding-right: 1.6rem;
+    border-radius: var(--radio) 0 0 var(--radio);
+  }
+  .hoja {
+    padding: 2.25rem 3rem 5rem 5.5rem;
+  }
+  .hoja::before {
+    left: 3.75rem;
+    border-left-width: 2px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .hoja > * {
+    max-width: 78rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

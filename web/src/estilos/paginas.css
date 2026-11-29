@@ -1,0 +1,326 @@
+/* Estilos propios de cada página. */
+
+/* ---------- Resumen: la página del día ---------- */
+.dia {
+  margin-bottom: calc(var(--renglon-alto) * 1.5);
+}
+.dia__fecha {
+  font-size: clamp(2rem, 1.2rem + 3.4vw, 3.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  padding-bottom: 0.65rem;
+  /* doble raya roja bajo la fecha, como el encabezado de una página de libro */
+  border-bottom: 3px double var(--margen);
+  max-width: 22ch;
+}
+.dia__resumen {
+  margin-top: 0.75rem;
+  font-size: 1.1rem;
+  color: var(--tinta-suave);
+}
+
+.resumen-etapas h2 { margin-top: 0; }
+.resumen-etapas ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+@media (min-width: 640px) {
+  .resumen-etapas ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .resumen-etapas ul { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+.etapa-cuenta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  padding: 0.75rem 0.9rem 0.9rem;
+  text-decoration: none;
+  border-top: 2px solid var(--tinta);
+  transition: background-color 120ms ease;
+}
+.etapa-cuenta:hover { background: color-mix(in srgb, var(--tinta) 5%, transparent); }
+.etapa-cuenta__n {
+  font-family: var(--fuente-maquina);
+  font-weight: 700;
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+.resumen-columnas {
+  display: grid;
+  gap: 0 3rem;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 900px) {
+  .resumen-columnas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.cifra-grande {
+  font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 0.75rem;
+}
+.enlace-seccion {
+  display: inline-block;
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+
+.barras {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.barras li {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.3rem 0;
+}
+.barras__nombre { font-weight: 600; }
+.barras__pista {
+  display: flex;
+  height: 0.9rem;
+  border-bottom: 1px solid var(--renglon);
+}
+.barras__vigente { background: var(--tinta); }
+.barras__vencido,
+.muestra--vencido {
+  background: repeating-linear-gradient(-45deg, var(--rojo) 0 2px, transparent 2px 5px);
+}
+.muestra {
+  display: inline-block;
+  width: 1.2rem;
+  height: 0.7rem;
+  vertical-align: middle;
+  margin-right: 0.25rem;
+}
+
+/* ---------- Fichas (lote, productor, punto de venta) ---------- */
+.ficha-cabecera {
+  margin-bottom: var(--renglon-alto);
+}
+.ficha-cabecera__fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-top: 0.25rem;
+}
+.ficha-codigo {
+  font-family: var(--fuente-maquina);
+  font-size: clamp(2.2rem, 1.6rem + 2.4vw, 3.2rem);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1;
+}
+.ficha-subtitulo {
+  font-size: 1.15rem;
+  margin: 0.35rem 0 0;
+}
+
+.ficha {
+  display: grid;
+  gap: 0 3rem;
+  grid-template-columns: 1fr;
+  grid-template-areas: 'datos' 'accion' 'historial';
+}
+.ficha h2:first-child { margin-top: 0; }
+.ficha__datos { grid-area: datos; }
+.ficha__accion { grid-area: accion; }
+.ficha__historial { grid-area: historial; margin-top: calc(var(--renglon-alto) * 1.5); }
+@media (min-width: 1100px) {
+  .ficha {
+    grid-template-columns: minmax(0, 1.15fr) minmax(20rem, 0.85fr);
+    grid-template-areas: 'datos accion' 'historial accion';
+    align-items: start;
+  }
+}
+.ficha__accion {
+  margin-top: var(--renglon-alto);
+}
+@media (min-width: 1100px) {
+  .ficha__accion {
+    margin-top: 0;
+    position: sticky;
+    top: 1.5rem;
+  }
+}
+.ficha__accion > .formulario,
+.ficha__accion > .boton,
+.ficha__accion > .nota {
+  margin-bottom: 1rem;
+}
+/* el panel de acción del lote es la "ficha" que se rellena */
+.ficha__accion:has(> .formulario),
+.ficha__accion:has(> .boton) {
+  background: var(--papel-ficha);
+  border: 1px solid var(--renglon);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra-papel);
+  padding: 1.25rem;
+}
+
+.calculo {
+  font-family: var(--fuente-maquina);
+  margin: 0;
+}
+.calculo--mal { color: var(--rojo); }
+
+.decision {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+.decision legend { margin-bottom: 0.35rem; }
+.decision label { display: inline-flex; gap: 0.4rem; align-items: center; cursor: pointer; }
+
+.calidades {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.calidades legend { margin-bottom: 0.35rem; }
+.calidades .nota { grid-column: 1 / -1; margin: 0; font-size: 0.9rem; line-height: 1.4; }
+.calidad {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.1rem;
+  padding: 0.6rem 0.4rem 0.7rem;
+  border: 1.5px solid var(--renglon);
+  border-radius: var(--radio);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+.calidad input { position: absolute; opacity: 0; pointer-events: none; }
+.calidad:has(input:focus-visible) { outline: 2px solid var(--foco); outline-offset: 2px; }
+.calidad--elegida {
+  border-color: var(--sello-aceptado);
+  background: color-mix(in srgb, var(--sello-aceptado) 10%, transparent);
+}
+.calidad__letra {
+  font-family: var(--fuente-maquina);
+  font-weight: 700;
+  font-size: 2rem;
+  line-height: 1;
+}
+.calidad__pago { font-size: 0.8rem; color: var(--tinta-suave); }
+.calidad__valor { font-family: var(--fuente-maquina); font-size: 0.85rem; font-weight: 700; }
+
+.fotos,
+.fotos-previa {
+  list-style: none;
+  padding: 0;
+  margin: var(--renglon-alto) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.fotos img,
+.fotos-previa img {
+  width: 8.5rem;
+  height: 8.5rem;
+  object-fit: cover;
+  border: 6px solid #fff;
+  box-shadow: var(--sombra-papel);
+  transform: rotate(-1.5deg);
+}
+.fotos li:nth-child(2) img { transform: rotate(1.2deg); }
+.fotos-previa { margin-top: 0; }
+.fotos-previa img { width: 5.5rem; height: 5.5rem; border-width: 4px; }
+
+/* ---------- Inventario ---------- */
+.producto-inventario {
+  margin-bottom: calc(var(--renglon-alto) * 1.5);
+}
+.producto-inventario header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  border-bottom: 2px solid var(--tinta);
+  margin-bottom: 0.5rem;
+}
+.producto-inventario h2 {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 800;
+}
+.producto-inventario__total {
+  margin: 0;
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+}
+.producto-inventario__total .num { font-size: 1.25rem; font-weight: 700; }
+.producto-inventario .tabla th { border-bottom-width: 1px; }
+.fila--siguiente td {
+  background: color-mix(in srgb, var(--sello-aceptado) 9%, transparent);
+}
+.fila--vencida td {
+  color: var(--tinta-suave);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--rojo) 60%, transparent);
+}
+.fila--vencida .marca { text-decoration: none; display: inline-block; }
+.siguiente {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--verde);
+  white-space: nowrap;
+}
+
+/* ---------- Despachos ---------- */
+.elegir-lote {
+  display: grid;
+  gap: 0.4rem;
+}
+.elegir-lote legend { margin-bottom: 0.35rem; }
+.opcion-lote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.85rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--renglon);
+  border-radius: var(--radio);
+  cursor: pointer;
+}
+.opcion-lote:has(input:checked) {
+  border-color: var(--tinta);
+  background: color-mix(in srgb, var(--tinta) 6%, transparent);
+}
+.opcion-lote--vencido { opacity: 0.75; }
+
+/* ---------- Productos ---------- */
+.acciones { text-align: right; white-space: nowrap; }
+.fila-edicion td { background: var(--papel-ficha); }
+.edicion-linea {
+  display: grid;
+  gap: 0.75rem;
+  align-items: end;
+  padding-block: 0.5rem;
+}
+@media (min-width: 760px) {
+  .edicion-linea { grid-template-columns: 2fr 1fr 1fr auto auto; }
+}
+
+/* ---------- 404 ---------- */
+.no-encontrada {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  padding-top: 3rem;
+}
+.no-encontrada .sello { margin-bottom: 1rem; }
