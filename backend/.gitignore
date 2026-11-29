@@ -1,0 +1,11 @@
+# El ejecutable se descarga aparte (ver README)
+pocketbase
+pocketbase.exe
+*.zip
+
+# pb_data SÍ se sube (datos de prueba), salvo lo que se regenera solo
+pb_data/types.d.ts
+pb_data/auxiliary.db*
+pb_data/*.db-shm
+pb_data/*.db-wal
+pb_data/backups/
