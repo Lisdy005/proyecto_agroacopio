@@ -122,7 +122,6 @@ web/
     paginas/           una página por ruta
     estilos/           tokens (colores, modo oscuro), base, componentes, páginas
 mobile/                pendiente (app Flutter)
-docs/                  diseño y guion de defensa
 ```
 
 ---
