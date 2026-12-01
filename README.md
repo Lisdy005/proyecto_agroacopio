@@ -121,7 +121,6 @@ web/
     lib/               cliente PocketBase, formatos y mensajes de error
     paginas/           una página por ruta
     estilos/           tokens (colores, modo oscuro), base, componentes, páginas
-mobile/                pendiente (app Flutter)
 ```
 
 ---
