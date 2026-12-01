@@ -71,20 +71,13 @@ No forma parte de esta entrega. El servidor ya expone todo lo que la app necesit
 
 ---
 
-## Comprobar las garantías del servidor
+## Garantías del servidor
 
-`backend/pruebas/garantias.mjs` habla directo con la API, sin el panel, e
-intenta romper cada regla: saltarse etapas, crear eventos a mano, cambiar
-valores congelados, fijar códigos, despachar de más o fuera de orden, pagar de
-más, borrar registros, y lanzar despachos y pagos **simultáneos**. Cada intento
-debe fallar.
-
-```bash
-cd backend
-./pocketbase seed           # datos limpios
-node pruebas/garantias.mjs  # 40 comprobaciones
-./pocketbase seed           # las pruebas modifican datos: volver a cargarlos
-```
+Todas las reglas del centro se comprueban en el servidor, así que se cumplen
+aunque alguien se salte el panel y le hable directo a la API (por ejemplo con
+Bruno). Una petición que rompe una regla recibe un error 400 con el motivo, y
+las colecciones que no se pueden tocar (eventos, edición y borrado de pagos y
+despachos, borrado de lotes) responden 403.
 
 | Garantía | Dónde se cumple |
 |---|---|
@@ -119,7 +112,6 @@ backend/
     lib/reglas.js      las reglas del centro
     lib/seed.js        datos de prueba con fechas relativas a hoy
   pb_data/             base de datos con los datos de prueba (se sube a git)
-  pruebas/             pruebas de las garantías contra la API
 web/
   src/
     App.jsx            todas las rutas
